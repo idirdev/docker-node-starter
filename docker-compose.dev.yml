@@ -1,0 +1,35 @@
+# Development overrides -- use with:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+# Adds volume mounts for live code reloading and exposes debug ports.
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder  # use the builder stage (includes devDependencies)
+    command: ["npx", "ts-node", "--transpile-only", "src/server.ts"]
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-appuser}:${POSTGRES_PASSWORD:-apppass}@postgres:5432/${POSTGRES_DB:-appdb}
+    volumes:
+      # Mount source code for live reloading
+      - ./src:/app/src:ro
+      - ./package.json:/app/package.json:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      # Prevent overwriting node_modules from host
+      - /app/node_modules
+    ports:
+      - "${APP_PORT:-3000}:3000"
+      - "9229:9229"  # Node.js debugger port
+
+  redis:
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+  postgres:
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
