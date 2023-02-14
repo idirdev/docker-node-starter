@@ -64,3 +64,29 @@ docker-compose.dev.yml  # Dev overrides (volumes, debug port)
 ## License
 
 MIT
+
+---
+
+## 🇫🇷 Français
+
+Application Node.js dockerisée de qualité production avec builds multi-étapes, Redis et PostgreSQL.
+
+### Fonctionnalités
+
+- **Dockerfile multi-étapes** — Étapes de build et d'exécution séparées pour une image minimale
+- **Utilisateur non-root** — Exécution sous `appuser:appgroup` (UID 1001)
+- **dumb-init** — Gestion correcte du signal PID 1 (pas de processus zombies)
+- **Arrêt gracieux** — Drainage des connexions sur SIGTERM/SIGINT
+- **Health checks** — Surveillance de la mémoire, de la boucle d'événements et des dépendances
+- **Docker Compose** — Application + Redis 7 + PostgreSQL 16 avec démarrage conditionnel
+- **Surcharges dev** — Montages de volumes pour le rechargement en direct
+
+### Démarrage rapide
+
+```bash
+# Stack de production
+docker compose up --build -d
+
+# Développement avec rechargement en direct
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+```
